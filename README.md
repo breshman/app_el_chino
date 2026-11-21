@@ -27,6 +27,7 @@ En el **primer arranque**, define `SQL_INIT_MODE=always` para crear las tablas y
 set DB_PASSWORD=mantequilla
 set SQL_INIT_MODE=always
 mvn spring-boot:run
+JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home" "/Applications/IntelliJ IDEA.app/Contents/plugins/maven/lib/maven3/bin/mvn" spring-boot:run
 ```
 *(En arranques posteriores, ejecuta solo `set DB_PASSWORD=mantequilla` y `mvn spring-boot:run` para conservar tus datos).*
 
