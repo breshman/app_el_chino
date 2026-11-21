@@ -65,6 +65,23 @@ public class CtrlRepuestos {
     }
 
     /**
+     * Actualiza un repuesto existente desde modal web (CUS08).
+     *
+     * @param id    ID del repuesto.
+     * @param dto   datos actualizados.
+     * @param flash atributos flash.
+     * @return redireccion a /repuestos.
+     */
+    @PostMapping("/repuestos/{id}/actualizar")
+    public String actualizarWeb(@PathVariable("id") Integer id,
+                                @Valid @ModelAttribute RepuestoDTO dto,
+                                RedirectAttributes flash) {
+        Repuesto r = servicio.actualizarRepuesto(id, dto);
+        flash.addFlashAttribute("exitoMensaje", "Repuesto " + r.getCodigoSku() + " actualizado correctamente.");
+        return "redirect:/repuestos";
+    }
+
+    /**
      * Endpoint REST para listar catalogo de repuestos (CUS08).
      *
      * @return lista JSON.

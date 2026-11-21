@@ -4,78 +4,80 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<div class="container-fluid px-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<main class="container-fluid px-3 px-lg-4">
+    <div class="page-header-bar">
         <div>
-            <h3 class="fw-bold mb-0">📊 Reporte Gerencial de Flota y Mantenimiento (CUS11 / CUS12)</h3>
-            <small class="text-muted">Empresa de Transporte Urbano "El Chino" - Lima, Perú</small>
+            <h1 class="page-title">Reporte Ejecutivo de Flota y Costos (CUS11 / CUS12)</h1>
+            <p class="page-subtitle">Indicadores clave de disponibilidad e inversión acumulada en mantenimiento · Empresa El Chino</p>
         </div>
-        <button onclick="window.print()" class="btn btn-primary no-print">🖨️ Imprimir / Exportar PDF</button>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary fw-semibold no-print">
+            <i class="bi bi-printer me-1"></i> Imprimir / Exportar PDF
+        </button>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <small class="text-muted">Disponibilidad Operativa</small>
-                    <h3 class="fw-bold text-success" th:text="${resumen.disponibilidadFlotaPorcentaje} + '%'">0%</h3>
-                </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-label"><span>DISPONIBILIDAD DE FLOTA</span><i class="bi bi-activity text-emerald"></i></div>
+                <div class="metric-value text-emerald" th:text="${resumen.disponibilidadFlotaPorcentaje} + '%'">0%</div>
+                <div class="metric-meta">Unidades aptas para ruta</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <small class="text-muted">Mantenimientos Finalizados</small>
-                    <h3 class="fw-bold" th:text="${resumen.mantenimientosFinalizados}">0</h3>
-                </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-label"><span>ÓRDENES FINALIZADAS</span><i class="bi bi-check2-all text-emerald"></i></div>
+                <div class="metric-value" th:text="${resumen.mantenimientosFinalizados}">0</div>
+                <div class="metric-meta">Mantenimientos cerrados con éxito</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <small class="text-muted">Mantenimientos Pendientes</small>
-                    <h3 class="fw-bold text-warning" th:text="${resumen.mantenimientosPendientes}">0</h3>
-                </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-label"><span>ÓRDENES PENDIENTES</span><i class="bi bi-hourglass-split text-warning"></i></div>
+                <div class="metric-value" th:text="${resumen.mantenimientosPendientes}">0</div>
+                <div class="metric-meta">En programación o ejecución</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <small class="text-muted">Inversión Total Mantenimiento</small>
-                    <h3 class="fw-bold text-primary" th:text="'S/ ' + ${resumen.costoTotalMantenimiento}">S/ 0.00</h3>
-                </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="metric-tile">
+                <div class="metric-label"><span>INVERSIÓN ACUMULADA</span><i class="bi bi-cash-stack text-info"></i></div>
+                <div class="metric-value" th:text="'S/ ' + ${resumen.costoTotalMantenimiento}">S/ 0.00</div>
+                <div class="metric-meta">Mano de obra + repuestos consumidos</div>
             </div>
         </div>
     </div>
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white fw-bold">Estado General de Unidades de Transporte</div>
-        <div class="card-body table-responsive">
-            <table class="table table-sm table-bordered align-middle">
-                <thead class="table-light">
+    <div class="card mb-4">
+        <div class="card-header">Estado General del Padrón de Unidades</div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-responsive-cards align-middle">
+                <thead>
                 <tr>
                     <th>Código</th>
                     <th>Placa</th>
                     <th>Marca y Modelo</th>
                     <th>Año</th>
-                    <th>Kilometraje</th>
-                    <th>Estado Actual</th>
+                    <th>Odómetro</th>
+                    <th>Estado Operativo</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="u : ${unidades}">
-                    <td class="fw-bold" th:text="${u.codigoInterno}">CH-101</td>
-                    <td th:text="${u.placa}">Placa</td>
-                    <td th:text="${u.marca} + ' ' + ${u.modelo}">Modelo</td>
-                    <td th:text="${u.anioFabricacion}">2021</td>
-                    <td th:text="${u.kilometrajeActual} + ' km'">0 km</td>
-                    <td th:text="${u.estado}">OPERATIVA</td>
+                    <td data-label="Código" class="font-mono fw-bold" th:text="${u.codigoInterno}">CH-101</td>
+                    <td data-label="Placa" class="font-mono" th:text="${u.placa}">Placa</td>
+                    <td data-label="Marca / Modelo" th:text="${u.marca} + ' ' + ${u.modelo}">Modelo</td>
+                    <td data-label="Año" class="font-mono" th:text="${u.anioFabricacion}">2021</td>
+                    <td data-label="Odómetro" class="font-mono" th:text="${#numbers.formatInteger(u.kilometrajeActual, 1, 'COMMA')} + ' km'">0 km</td>
+                    <td data-label="Estado">
+                        <span class="status-pill"
+                              th:classappend="${u.estado == 'OPERATIVA'} ? 'pill-operativa' : (${u.estado == 'EN_MANTENIMIENTO'} ? 'pill-taller' : 'pill-fuera')"
+                              th:text="${u.estado}">OPERATIVA</span>
+                    </td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </div>
-</div>
+</main>
 <footer th:replace="~{fragments/layout :: scripts}"></footer>
 </body>
 </html>

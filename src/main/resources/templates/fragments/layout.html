@@ -1,85 +1,239 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${titulo} + ' | El Chino Mantenimiento'">Sistema El Chino</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link th:href="@{/css/styles.css}" rel="stylesheet">
 </head>
+
 <body>
 
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark navbar-chino shadow-sm mb-4 no-print">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-bold" th:href="@{/dashboard}">🚌 EL CHINO | Taller &amp; Flota</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
-            <span class="navbar-toggler-icon"></span>
+    <div th:fragment="navbar" class="chino-shell no-print">
+        <!-- Barra superior móvil y tablet (RNF07 - Touch targets >= 44px) -->
+        <header class="chino-mobile-topbar d-lg-none">
+            <div class="d-flex align-items-center gap-2">
+                <div class="brand-logo-badge-sm">
+                    <i class="bi bi-bus-front-fill"></i>
+                </div>
+                <div>
+                    <span class="fw-bold text-white d-block lh-1">EL CHINO</span>
+                    <small class="text-secondary" style="font-size: 0.68rem;">Flota &amp; Taller Lima</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-chino-toggle" type="button" onclick="toggleTweaksPanel()" title="Ajustes visuales">
+                    <i class="bi bi-sliders2"></i>
+                </button>
+                <button class="btn btn-chino-toggle" type="button" onclick="toggleSidebarMobile()" aria-label="Abrir menú">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Backdrop para cerrar sidebar en móvil/tablet -->
+        <div id="sidebarBackdrop" class="chino-sidebar-backdrop" onclick="toggleSidebarMobile()"></div>
+
+        <!-- MENÚ LATERAL IZQUIERDO (#menuPrincipal - Receta Linear / Builder SaaS) -->
+        <aside id="menuPrincipal" class="chino-sidebar">
+            <div class="sidebar-brand">
+                <a th:href="@{/dashboard}" class="brand-link">
+                    <div class="brand-logo-badge">
+                        <i class="bi bi-bus-front-fill"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-title">EL CHINO</span>
+                        <span class="brand-subtitle">
+                            <span class="status-dot-live"></span> Control Operativo
+                        </span>
+                    </div>
+                </a>
+                <button class="btn-collapse-desktop d-none d-lg-flex" type="button" onclick="toggleSidebarCollapse()" title="Colapsar riel (⌘B)">
+                    <i class="bi bi-layout-sidebar-inset" id="collapseIcon"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-scroll">
+                <div class="nav-section-label">OPERACIONES DE FLOTA</div>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/dashboard}" data-path="/dashboard">
+                            <span class="link-icon"><i class="bi bi-grid-1x2"></i></span>
+                            <span class="link-text">Dashboard</span>
+                            <kbd class="kbd-chip">G D</kbd>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/unidades}" data-path="/unidades">
+                            <span class="link-icon"><i class="bi bi-bus-front"></i></span>
+                            <span class="link-text">Unidades</span>
+                            <kbd class="kbd-chip">G U</kbd>
+                        </a>
+                    </li>
+                    <li class="sidebar-item"
+                        sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO','OPERACIONES')">
+                        <a class="sidebar-link" th:href="@{/inspecciones}" data-path="/inspecciones">
+                            <span class="link-icon"><i class="bi bi-clipboard2-check"></i></span>
+                            <span class="link-text">Inspecciones</span>
+                            <kbd class="kbd-chip">G I</kbd>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/fallas}" data-path="/fallas">
+                            <span class="link-icon"><i class="bi bi-exclamation-octagon"></i></span>
+                            <span class="link-text">Fallas y Averías</span>
+                            <span class="link-dot dot-danger"></span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-label"
+                     sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO','OPERACIONES')">
+                    EJECUCIÓN DE TALLER
+                </div>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-item"
+                        sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO','OPERACIONES')">
+                        <a class="sidebar-link" th:href="@{/mantenimientos}" data-path="/mantenimientos">
+                            <span class="link-icon"><i class="bi bi-calendar2-week"></i></span>
+                            <span class="link-text">Programación</span>
+                            <kbd class="kbd-chip">G M</kbd>
+                        </a>
+                    </li>
+                    <li class="sidebar-item"
+                        sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO')">
+                        <a class="sidebar-link" th:href="@{/reparaciones}" data-path="/reparaciones">
+                            <span class="link-icon"><i class="bi bi-wrench-adjustable"></i></span>
+                            <span class="link-text">Reparaciones</span>
+                            <kbd class="kbd-chip">G R</kbd>
+                        </a>
+                    </li>
+                    <li class="sidebar-item"
+                        sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO')">
+                        <a class="sidebar-link" th:href="@{/repuestos}" data-path="/repuestos">
+                            <span class="link-icon"><i class="bi bi-box-seam"></i></span>
+                            <span class="link-text">Repuestos</span>
+                            <kbd class="kbd-chip">G S</kbd>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-label">AUDITORÍA Y SISTEMA</div>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" th:href="@{/historial}" data-path="/historial">
+                            <span class="link-icon"><i class="bi bi-clock-history"></i></span>
+                            <span class="link-text">Historial</span>
+                            <kbd class="kbd-chip">G H</kbd>
+                        </a>
+                    </li>
+                    <li class="sidebar-item"
+                        sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','OPERACIONES')">
+                        <a class="sidebar-link" th:href="@{/reportes}" data-path="/reportes">
+                            <span class="link-icon"><i class="bi bi-bar-chart-line"></i></span>
+                            <span class="link-text">Reportes KPI</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item" sec:authorize="hasRole('ADMINISTRADOR')">
+                        <a class="sidebar-link" th:href="@{/usuarios}" data-path="/usuarios">
+                            <span class="link-icon"><i class="bi bi-person-gear"></i></span>
+                            <span class="link-text">Usuarios y Roles</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link sidebar-link-api" th:href="@{/swagger-ui.html}" target="_blank">
+                            <span class="link-icon"><i class="bi bi-braces"></i></span>
+                            <span class="link-text">OpenAPI 3 Spec</span>
+                            <i class="bi bi-arrow-up-right ms-auto small opacity-75 link-external-icon"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <div class="user-meta">
+                        <div class="user-name" sec:authentication="name">usuario</div>
+                        <div class="user-role font-mono" sec:authentication="principal.authorities">ROL</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post" class="ms-auto m-0">
+                        <button type="submit" class="btn-logout-icon" title="Cerrar sesión">
+                            <i class="bi bi-box-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- PANEL FLOTANTE "Tweaks" (Web Design Engineer Skill Standard) -->
+        <button type="button" class="tweaks-trigger no-print" onclick="toggleTweaksPanel()" title="Tweaks de Interfaz">
+            <i class="bi bi-sliders2"></i>
+            <span class="d-none d-sm-inline ms-1">Tweaks</span>
         </button>
-        <div class="collapse navbar-collapse" id="menuPrincipal">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link" th:href="@{/dashboard}">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/unidades}">Unidades</a></li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO','OPERACIONES')">
-                    <a class="nav-link" th:href="@{/inspecciones}">Inspecciones</a>
-                </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/fallas}">Fallas</a></li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO','OPERACIONES')">
-                    <a class="nav-link" th:href="@{/mantenimientos}">Programación</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO')">
-                    <a class="nav-link" th:href="@{/reparaciones}">Reparaciones</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','TECNICO')">
-                    <a class="nav-link" th:href="@{/repuestos}">Repuestos</a>
-                </li>
-                <li class="nav-item"><a class="nav-link" th:href="@{/historial}">Historial</a></li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','OPERACIONES')">
-                    <a class="nav-link" th:href="@{/reportes}">Reportes</a>
-                </li>
-                <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
-                    <a class="nav-link" th:href="@{/usuarios}">Usuarios</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-warning fw-semibold" th:href="@{/swagger-ui.html}" target="_blank">Swagger API</a>
-                </li>
-            </ul>
-            <div class="d-flex align-items-center text-white">
-                <span class="me-3 small">
-                    👤 <strong sec:authentication="name">usuario</strong>
-                    <span class="badge bg-light text-dark ms-1" sec:authentication="principal.authorities">ROL</span>
-                </span>
-                <form th:action="@{/logout}" method="post" class="m-0">
-                    <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
-                </form>
+
+        <div id="tweaksPanel" class="tweaks-panel no-print" aria-hidden="true">
+            <div class="tweaks-header">
+                <span class="fw-bold"><i class="bi bi-sliders2 me-1 text-emerald"></i> Tweaks</span>
+                <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleTweaksPanel()"></button>
+            </div>
+            <div class="tweaks-body">
+                <div class="tweak-row">
+                    <label class="tweak-label">Superficie (Tema)</label>
+                    <div class="btn-group btn-group-sm w-100">
+                        <button type="button" class="btn btn-outline-light" id="btnThemeLight" onclick="setChinoTheme('light')">Claro</button>
+                        <button type="button" class="btn btn-outline-light" id="btnThemeDark" onclick="setChinoTheme('dark')">Oscuro Linear</button>
+                    </div>
+                </div>
+                <div class="tweak-row">
+                    <label class="tweak-label">Densidad de Tablas</label>
+                    <div class="btn-group btn-group-sm w-100">
+                        <button type="button" class="btn btn-outline-light" id="btnDensityComfort" onclick="setChinoDensity('comfort')">Cómoda</button>
+                        <button type="button" class="btn btn-outline-light" id="btnDensityCompact" onclick="setChinoDensity('compact')">Compacta</button>
+                    </div>
+                </div>
+                <div class="tweak-row d-none d-lg-block mb-0">
+                    <label class="tweak-label">Riel Lateral</label>
+                    <button type="button" class="btn btn-sm btn-outline-light w-100" onclick="toggleSidebarCollapse()">
+                        Alternar Expandido / Iconos
+                    </button>
+                </div>
             </div>
         </div>
     </div>
-</nav>
 
-<div th:fragment="alertas" class="container-fluid">
-    <div th:if="${exitoMensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
-        <span th:text="${exitoMensaje}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div th:fragment="alertas" class="container-fluid px-3 px-lg-4 pt-2">
+        <div th:if="${exitoMensaje}" class="alert alert-success alert-dismissible fade show hairline-alert" role="alert">
+            <i class="bi bi-check2-circle me-2"></i><span th:text="${exitoMensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${alertaMensaje}" class="alert alert-warning alert-dismissible fade show hairline-alert" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i><span th:text="${alertaMensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMensaje}" class="alert alert-danger alert-dismissible fade show hairline-alert" role="alert">
+            <i class="bi bi-x-circle me-2"></i><span th:text="${errorMensaje}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show hairline-alert" role="alert">
+            <i class="bi bi-shield-exclamation me-2"></i><span th:text="${param.error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
     </div>
-    <div th:if="${alertaMensaje}" class="alert alert-warning alert-dismissible fade show" role="alert">
-        <span th:text="${alertaMensaje}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    <div th:if="${errorMensaje}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <span th:text="${errorMensaje}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <span th:text="${param.error}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-</div>
 
-<footer th:fragment="scripts">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script th:src="@{/js/app.js}"></script>
-</footer>
+    <footer th:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script th:src="@{/js/app.js}"></script>
+    </footer>
 
 </body>
+
 </html>

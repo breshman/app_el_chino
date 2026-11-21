@@ -1,40 +1,806 @@
-/* Estilos Corporativos - Sistema de Mantenimiento El Chino (Lima, Peru) */
+/* ==========================================================================
+   SISTEMA "EL CHINO" — WEB DESIGN ENGINEER SKILL (LINEAR / BUILDER SAAS RECIPE)
+   Palette: Hairline 1px borders, warm dark #08090A sidebar, #10B981 emerald <5%
+   ========================================================================== */
 :root {
-    --chino-green: #146c43;
-    --chino-dark: #0f5132;
-    --chino-light: #e8f5e9;
+    --chino-sidebar-ground: #08090a;
+    --chino-sidebar-surface-1: #121417;
+    --chino-sidebar-surface-2: #181b1f;
+    --chino-sidebar-border: rgba(255, 255, 255, 0.07);
+
+    --chino-canvas: #f6f7f8;
+    --chino-surface: #ffffff;
+    --chino-surface-subtle: #f1f3f5;
+    --chino-border: rgba(15, 23, 42, 0.08);
+    --chino-ink: #0f172a;
+    --chino-ink-secondary: #475569;
+    --chino-ink-muted: #64748b;
+
+    --chino-emerald: #10b981;
+    --chino-emerald-dark: #059669;
+    --chino-amber: #f59e0b;
+    --chino-danger: #ef4444;
+
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 76px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+}
+
+/* Tema Oscuro Linear (activable desde el panel Tweaks) */
+body.theme-dark {
+    --chino-canvas: #0b0c0e;
+    --chino-surface: #131519;
+    --chino-surface-subtle: #1a1d23;
+    --chino-border: rgba(255, 255, 255, 0.08);
+    --chino-ink: #f3f4f6;
+    --chino-ink-secondary: #9ca3af;
+    --chino-ink-muted: #6b7280;
+    color-scheme: dark;
 }
 
 body {
-    background-color: #f4f6f9;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--chino-canvas);
+    color: var(--chino-ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    min-height: 100vh;
+    text-wrap: pretty;
+    transition: padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
 }
 
-.navbar-chino {
-    background: linear-gradient(90deg, var(--chino-dark), var(--chino-green));
+.font-mono,
+code,
+kbd,
+.tabular-nums {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
 }
 
-.card-kpi {
-    border-left: 4px solid var(--chino-green);
-    transition: transform 0.15s ease;
+/* Layout con Sidebar fijo a la izquierda */
+body:has(.chino-sidebar) {
+    padding-left: var(--sidebar-width);
+    padding-top: 1.25rem;
+    padding-bottom: 4rem;
 }
 
-.card-kpi:hover {
-    transform: translateY(-2px);
+body.sidebar-collapsed:has(.chino-sidebar) {
+    padding-left: var(--sidebar-collapsed-width);
+}
+
+/* ==========================================================================
+   SIDEBAR IZQUIERDO (#menuPrincipal)
+   ========================================================================== */
+.chino-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background-color: var(--chino-sidebar-ground);
+    color: #f7f8f8;
+    display: flex;
+    flex-direction: column;
+    z-index: 1045;
+    border-right: 1px solid var(--chino-sidebar-border);
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1rem;
+    border-bottom: 1px solid var(--chino-sidebar-border);
+}
+
+.brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+}
+
+.brand-logo-badge {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: var(--radius-md);
+    background-color: var(--chino-sidebar-surface-2);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--chino-emerald);
+    font-size: 1.1rem;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: -0.02em;
+    color: #f7f8f8;
+}
+
+.brand-subtitle {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 2px;
+}
+
+.status-dot-live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--chino-emerald);
+    display: inline-block;
+}
+
+.btn-collapse-desktop {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--chino-sidebar-border);
+    background: var(--chino-sidebar-surface-1);
+    color: #9ca3af;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease-out;
+}
+
+.btn-collapse-desktop:hover {
+    background: var(--chino-sidebar-surface-2);
+    color: #f7f8f8;
+}
+
+.sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.75rem 0.65rem;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.nav-section-label {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #6b7280;
+    padding: 0.75rem 0.65rem 0.35rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.35rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+    color: #9ca3af;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: all 0.15s ease-out;
+    white-space: nowrap;
+}
+
+.sidebar-link .link-icon {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: #6b7280;
+    transition: color 0.15s ease-out;
+}
+
+.sidebar-link:hover {
+    background-color: var(--chino-sidebar-surface-1);
+    color: #f7f8f8;
+}
+
+.sidebar-link:hover .link-icon {
+    color: #d1d5db;
+}
+
+.sidebar-link.active {
+    background-color: var(--chino-sidebar-surface-2);
+    color: #f7f8f8;
+    font-weight: 600;
+    border-color: var(--chino-sidebar-border);
+}
+
+.sidebar-link.active .link-icon {
+    color: var(--chino-emerald);
+}
+
+/* Linear-style keyboard shortcut chip */
+.kbd-chip {
+    margin-left: auto;
+    background-color: var(--chino-sidebar-surface-1);
+    border: 1px solid var(--chino-sidebar-border);
+    color: #6b7280;
+    font-size: 0.64rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.2;
+}
+
+.sidebar-link-api {
+    color: #d1d5db;
+    margin-top: 0.25rem;
+}
+
+.link-dot {
+    margin-left: auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.dot-danger {
+    background-color: var(--chino-danger);
+}
+
+.sidebar-footer {
+    padding: 0.75rem;
+    border-top: 1px solid var(--chino-sidebar-border);
+    background-color: var(--chino-sidebar-ground);
+}
+
+.user-card {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--radius-md);
+    background-color: var(--chino-sidebar-surface-1);
+    border: 1px solid var(--chino-sidebar-border);
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: var(--radius-sm);
+    background-color: var(--chino-sidebar-surface-2);
+    color: var(--chino-emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.user-meta {
+    overflow: hidden;
+    line-height: 1.2;
+}
+
+.user-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #f7f8f8;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.user-role {
+    font-size: 0.62rem;
+    color: #9ca3af;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    max-width: 130px;
+}
+
+.btn-logout-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--chino-sidebar-border);
+    background: transparent;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease-out;
+}
+
+.btn-logout-icon:hover {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.35);
+}
+
+/* ==========================================================================
+   COLAPSO EN ESCRITORIO
+   ========================================================================== */
+body.sidebar-collapsed .chino-sidebar {
+    width: var(--sidebar-collapsed-width);
+}
+
+body.sidebar-collapsed .brand-text,
+body.sidebar-collapsed .nav-section-label,
+body.sidebar-collapsed .link-text,
+body.sidebar-collapsed .kbd-chip,
+body.sidebar-collapsed .link-dot,
+body.sidebar-collapsed .link-external-icon,
+body.sidebar-collapsed .user-meta {
+    display: none !important;
+}
+
+body.sidebar-collapsed .sidebar-brand {
+    justify-content: center;
+    padding: 0.9rem 0.4rem;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+body.sidebar-collapsed .sidebar-link {
+    justify-content: center;
+    padding: 0.65rem;
+}
+
+body.sidebar-collapsed .user-card {
+    flex-direction: column;
+    padding: 0.45rem 0.25rem;
+    gap: 0.45rem;
+}
+
+body.sidebar-collapsed .user-card form {
+    margin-left: 0 !important;
+}
+
+/* ==========================================================================
+   SUPERFICIES OPERATIVAS, CABECERAS DE PÁGINA Y TARJETAS HAIRLINE
+   ========================================================================== */
+.page-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--chino-border);
+}
+
+.page-title {
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--chino-ink);
+}
+
+.page-subtitle {
+    font-size: 0.82rem;
+    color: var(--chino-ink-muted);
+    margin: 0.15rem 0 0 0;
+}
+
+.card,
+.surface-card {
+    background-color: var(--chino-surface);
+    color: var(--chino-ink);
+    border: 1px solid var(--chino-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.card-header {
+    background-color: var(--chino-surface);
+    color: var(--chino-ink);
+    border-bottom: 1px solid var(--chino-border);
+    padding: 0.85rem 1.15rem;
+    font-weight: 600;
+    font-size: 0.88rem;
+    border-top-left-radius: var(--radius-lg) !important;
+    border-top-right-radius: var(--radius-lg) !important;
+}
+
+/* Tarjetas KPI sin el cliché de borde izquierdo grueso (Linear hairline metric tile) */
+.metric-tile {
+    background-color: var(--chino-surface);
+    border: 1px solid var(--chino-border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.2rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s ease-out;
+}
+
+.metric-tile:hover {
+    border-color: rgba(16, 185, 129, 0.4);
+}
+
+.metric-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--chino-ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.metric-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--chino-ink);
+    margin: 0.35rem 0;
+}
+
+.metric-meta {
+    font-size: 0.74rem;
+    color: var(--chino-ink-muted);
+}
+
+/* Tablas con soporte de densidad y tarjetas responsivas en móvil */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--chino-ink);
+    --bs-table-border-color: var(--chino-border);
+    margin-bottom: 0;
+    font-size: 0.86rem;
+}
+
+.table thead th {
+    background-color: var(--chino-surface-subtle);
+    color: var(--chino-ink-secondary);
+    font-size: 0.73rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--chino-border);
+    padding: 0.7rem 0.9rem;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 0.75rem 0.9rem;
+    vertical-align: middle;
+}
+
+body.density-compact .table tbody td,
+body.density-compact .table thead th {
+    padding: 0.42rem 0.65rem;
+    font-size: 0.8rem;
+}
+
+/* Badges semánticos refinados */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.58rem;
+    border-radius: var(--radius-sm);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.pill-operativa {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+body.theme-dark .pill-operativa {
+    color: #34d399;
+}
+
+.pill-taller {
+    background: rgba(245, 158, 11, 0.12);
+    color: #b45309;
+    border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+body.theme-dark .pill-taller {
+    color: #fbbf24;
+}
+
+.pill-fuera {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+    border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+body.theme-dark .pill-fuera {
+    color: #f87171;
+}
+
+/* Modales estilizados con precisión hairline */
+.modal-content {
+    background-color: var(--chino-surface);
+    color: var(--chino-ink);
+    border: 1px solid var(--chino-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--chino-border);
+    padding: 1rem 1.25rem;
+}
+
+.modal-title {
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--chino-surface);
+    color: var(--chino-ink);
+    border: 1px solid var(--chino-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--chino-surface);
+    color: var(--chino-ink);
+    border-color: var(--chino-emerald);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.form-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--chino-ink-secondary);
+    margin-bottom: 0.3rem;
+}
+
+/* ==========================================================================
+   PANEL FLOTANTE "Tweaks" (Web Design Engineer Skill)
+   ========================================================================== */
+.tweaks-trigger {
+    position: fixed;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    z-index: 1050;
+    background-color: var(--chino-sidebar-ground);
+    color: #f7f8f8;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-md);
+    padding: 0.45rem 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition: border-color 0.15s ease-out;
+}
+
+.tweaks-trigger:hover {
+    border-color: var(--chino-emerald);
+}
+
+.tweaks-panel {
+    position: fixed;
+    right: 1.1rem;
+    bottom: 3.7rem;
+    width: 260px;
+    background-color: var(--chino-sidebar-ground);
+    color: #f7f8f8;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    z-index: 1051;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    display: none;
+}
+
+.tweaks-panel.open {
+    display: block;
+}
+
+.tweaks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--chino-sidebar-border);
+    font-size: 0.82rem;
+}
+
+.tweaks-body {
+    padding: 0.85rem 0.9rem;
+}
+
+.tweak-row {
+    margin-bottom: 0.75rem;
+}
+
+.tweak-label {
+    display: block;
+    font-size: 0.7rem;
+    color: #9ca3af;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   RESPONSIVE MÓVIL Y TABLETS (RNF07 — Touch targets >= 44px & Stacked Table)
+   ========================================================================== */
+.chino-mobile-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 58px;
+    background: var(--chino-sidebar-ground);
+    border-bottom: 1px solid var(--chino-sidebar-border);
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1040;
+}
+
+.brand-logo-badge-sm {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--chino-sidebar-surface-2);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--chino-emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-chino-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    color: #f7f8f8;
+    border: 1px solid var(--chino-sidebar-border);
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chino-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 9, 10, 0.65);
+    backdrop-filter: blur(2px);
+    z-index: 1042;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+@media (max-width: 991.98px) {
+    body:has(.chino-sidebar),
+    body.sidebar-collapsed:has(.chino-sidebar) {
+        padding-left: 0;
+        padding-top: 72px;
+    }
+
+    .chino-sidebar {
+        transform: translateX(-100%);
+        width: var(--sidebar-width) !important;
+    }
+
+    body.sidebar-mobile-open .chino-sidebar {
+        transform: translateX(0);
+    }
+
+    body.sidebar-mobile-open .chino-sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* Tablas que se adaptan a tarjetas en móvil (< 768px) */
+@media (max-width: 767.98px) {
+    .table-responsive-cards thead {
+        display: none;
+    }
+    .table-responsive-cards tbody tr {
+        display: block;
+        border: 1px solid var(--chino-border);
+        border-radius: var(--radius-md);
+        margin-bottom: 0.75rem;
+        padding: 0.5rem;
+        background-color: var(--chino-surface);
+    }
+    .table-responsive-cards tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.45rem 0.5rem;
+        border-bottom: 1px solid var(--chino-border);
+        text-align: right;
+    }
+    .table-responsive-cards tbody td:last-child {
+        border-bottom: 0;
+    }
+    .table-responsive-cards tbody td::before {
+        content: attr(data-label);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--chino-ink-muted);
+        text-align: left;
+        margin-right: 0.75rem;
+    }
 }
 
 .timeline-item {
-    border-left: 3px solid var(--chino-green);
+    border-left: 2px solid var(--chino-emerald);
     padding-left: 1rem;
     margin-bottom: 1rem;
     position: relative;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
 @media print {
-    .no-print {
+    .no-print,
+    .chino-sidebar,
+    .chino-mobile-topbar,
+    .tweaks-trigger,
+    .tweaks-panel {
         display: none !important;
     }
-    body {
+    body:has(.chino-sidebar) {
+        padding-left: 0 !important;
+        padding-top: 0 !important;
         background-color: #fff;
     }
 }

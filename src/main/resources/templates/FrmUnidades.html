@@ -6,106 +6,228 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div th:replace="~{fragments/layout :: alertas}"></div>
 
-<div class="container-fluid px-4">
-    <h3 class="fw-bold mb-3">🚌 Control de Unidades de Transporte (CUS02 / CUS03)</h3>
-    <div class="row g-4">
-        <div class="col-md-4" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO','OPERACIONES')">
-            <div class="card shadow-sm">
-                <div class="card-header bg-success text-white fw-bold">Registrar Unidad</div>
-                <div class="card-body">
-                    <form th:action="@{/unidades/guardar}" th:object="${unidadDTO}" method="post">
-                        <div class="mb-2">
+<main class="container-fluid px-3 px-lg-4">
+    <div class="page-header-bar">
+        <div>
+            <h1 class="page-title">Unidades de Transporte (CUS02 / CUS03)</h1>
+            <p class="page-subtitle">Padrón vehicular, lectura de odómetro y control auditado de estados operativos (QA-05)</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="btn-group btn-group-sm" role="group">
+                <a th:href="@{/unidades}" class="btn btn-outline-secondary"
+                   th:classappend="${estadoFiltro == null} ? 'active' : ''">Todas</a>
+                <a th:href="@{/unidades(estado='OPERATIVA')}" class="btn btn-outline-secondary"
+                   th:classappend="${estadoFiltro == 'OPERATIVA'} ? 'active' : ''">Operativas</a>
+                <a th:href="@{/unidades(estado='EN_MANTENIMIENTO')}" class="btn btn-outline-secondary"
+                   th:classappend="${estadoFiltro == 'EN_MANTENIMIENTO'} ? 'active' : ''">En Taller</a>
+                <a th:href="@{/unidades(estado='FUERA_DE_SERVICIO')}" class="btn btn-outline-secondary"
+                   th:classappend="${estadoFiltro == 'FUERA_DE_SERVICIO'} ? 'active' : ''">Fuera Servicio</a>
+            </div>
+            <button type="button" class="btn btn-sm btn-success fw-semibold"
+                    sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO')"
+                    data-bs-toggle="modal" data-bs-target="#modalCrearUnidad">
+                <i class="bi bi-plus-lg me-1"></i> Nueva Unidad
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover table-responsive-cards align-middle">
+                <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Placa</th>
+                    <th>Marca y Modelo</th>
+                    <th>Año</th>
+                    <th>Odómetro</th>
+                    <th>Estado Actual</th>
+                    <th class="text-end" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO')">Acciones (Modal)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${unidades}">
+                    <td data-label="Código" class="font-mono fw-bold" th:text="${u.codigoInterno}">CH-101</td>
+                    <td data-label="Placa" class="font-mono" th:text="${u.placa}">A1B-710</td>
+                    <td data-label="Marca / Modelo">
+                        <span class="fw-semibold" th:text="${u.marca}">Mercedes-Benz</span>
+                        <span class="text-muted ms-1" th:text="${u.modelo}">OF-1721</span>
+                    </td>
+                    <td data-label="Año" class="font-mono" th:text="${u.anioFabricacion}">2021</td>
+                    <td data-label="Odómetro" class="font-mono" th:text="${#numbers.formatInteger(u.kilometrajeActual, 1, 'COMMA')} + ' km'">148,500 km</td>
+                    <td data-label="Estado">
+                        <span class="status-pill"
+                              th:classappend="${u.estado == 'OPERATIVA'} ? 'pill-operativa' : (${u.estado == 'EN_MANTENIMIENTO'} ? 'pill-taller' : 'pill-fuera')"
+                              th:text="${u.estado}">OPERATIVA</span>
+                    </td>
+                    <td data-label="Acciones" class="text-end" sec:authorize="hasAnyRole('ADMINISTRADOR','RESPONSABLE_MANTENIMIENTO')">
+                        <div class="d-inline-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    th:attr="data-id=${u.idUnidad},data-codigo=${u.codigoInterno},data-placa=${u.placa},data-marca=${u.marca},data-modelo=${u.modelo},data-anio=${u.anioFabricacion},data-km=${u.kilometrajeActual},data-estado=${u.estado}"
+                                    onclick="abrirModalEditarUnidad(this)" title="Editar datos de unidad">
+                                <i class="bi bi-pencil-square me-1"></i>Editar
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    th:attr="data-id=${u.idUnidad},data-codigo=${u.codigoInterno},data-estado=${u.estado}"
+                                    onclick="abrirModalEstadoUnidad(this)" title="Cambiar estado con auditoría QA-05">
+                                <i class="bi bi-arrow-repeat"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(unidades)}">
+                    <td colspan="7" class="text-center text-muted py-4">No se encontraron unidades para el filtro seleccionado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- MODAL 1: CREAR NUEVA UNIDAD (CUS02) -->
+<div class="modal fade" id="modalCrearUnidad" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form th:action="@{/unidades/guardar}" th:object="${unidadDTO}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-bus-front me-2 text-emerald"></i>Registrar Nueva Unidad (CUS02)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
                             <label class="form-label">Código Interno</label>
-                            <input type="text" th:field="*{codigoInterno}" class="form-control" placeholder="CH-106" required>
+                            <input type="text" th:field="*{codigoInterno}" class="form-control font-mono" placeholder="CH-106" required>
                         </div>
-                        <div class="mb-2">
-                            <label class="form-label">Placa</label>
-                            <input type="text" th:field="*{placa}" class="form-control" placeholder="A1B-799" required>
+                        <div class="col-sm-6">
+                            <label class="form-label">Placa Vehicular</label>
+                            <input type="text" th:field="*{placa}" class="form-control font-mono" placeholder="A1B-799" required>
                         </div>
-                        <div class="mb-2">
+                        <div class="col-sm-6">
                             <label class="form-label">Marca</label>
                             <input type="text" th:field="*{marca}" class="form-control" placeholder="Mercedes-Benz" required>
                         </div>
-                        <div class="mb-2">
+                        <div class="col-sm-6">
                             <label class="form-label">Modelo</label>
-                            <input type="text" th:field="*{modelo}" class="form-control" placeholder="OF-1721" required>
+                            <input type="text" th:field="*{modelo}" class="form-control" placeholder="OF-1721 Euro V" required>
                         </div>
-                        <div class="row mb-2">
-                            <div class="col">
-                                <label class="form-label">Año</label>
-                                <input type="number" th:field="*{anioFabricacion}" class="form-control" value="2023" required>
-                            </div>
-                            <div class="col">
-                                <label class="form-label">Kilometraje</label>
-                                <input type="number" th:field="*{kilometrajeActual}" class="form-control" value="0" required>
-                            </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Año de Fabricación</label>
+                            <input type="number" th:field="*{anioFabricacion}" class="form-control font-mono" min="1990" max="2100" value="2023" required>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Estado Inicial</label>
+                        <div class="col-sm-6">
+                            <label class="form-label">Kilometraje Inicial (km)</label>
+                            <input type="number" th:field="*{kilometrajeActual}" class="form-control font-mono" min="0" value="0" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Estado Operativo Inicial</label>
                             <select th:field="*{estado}" class="form-select">
                                 <option value="OPERATIVA">OPERATIVA</option>
                                 <option value="EN_MANTENIMIENTO">EN_MANTENIMIENTO</option>
                                 <option value="FUERA_DE_SERVICIO">FUERA_DE_SERVICIO</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-success w-100">Guardar Unidad</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <span class="fw-bold">Unidades Registradas</span>
-                    <div>
-                        <a th:href="@{/unidades}" class="btn btn-sm btn-outline-secondary">Todas</a>
-                        <a th:href="@{/unidades(estado='OPERATIVA')}" class="btn btn-sm btn-outline-success">Operativas</a>
-                        <a th:href="@{/unidades(estado='EN_MANTENIMIENTO')}" class="btn btn-sm btn-outline-warning">En Taller</a>
                     </div>
                 </div>
-                <div class="card-body table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                        <tr>
-                            <th>Código</th>
-                            <th>Placa</th>
-                            <th>Marca / Modelo</th>
-                            <th>Año</th>
-                            <th>Kilometraje</th>
-                            <th>Estado</th>
-                            <th>Cambiar Estado (QA-05)</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="u : ${unidades}">
-                            <td class="fw-bold" th:text="${u.codigoInterno}">CH-101</td>
-                            <td th:text="${u.placa}">A1B-710</td>
-                            <td th:text="${u.marca} + ' ' + ${u.modelo}">MB</td>
-                            <td th:text="${u.anioFabricacion}">2021</td>
-                            <td th:text="${u.kilometrajeActual} + ' km'">0 km</td>
-                            <td>
-                                <span class="badge"
-                                      th:classappend="${u.estado == 'OPERATIVA'} ? 'bg-success' : (${u.estado == 'EN_MANTENIMIENTO'} ? 'bg-warning text-dark' : 'bg-danger')"
-                                      th:text="${u.estado}">OPERATIVA</span>
-                            </td>
-                            <td>
-                                <form th:action="@{/unidades/{id}/estado(id=${u.idUnidad})}" method="post" class="d-flex gap-1">
-                                    <select name="nuevoEstado" class="form-select form-select-sm">
-                                        <option value="OPERATIVA">OPERATIVA</option>
-                                        <option value="EN_MANTENIMIENTO">EN_MANTENIMIENTO</option>
-                                        <option value="FUERA_DE_SERVICIO">FUERA_DE_SERVICIO</option>
-                                    </select>
-                                    <button type="submit" class="btn btn-sm btn-primary">Aplicar</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-success fw-semibold">Guardar Unidad</button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 </div>
+
+<!-- MODAL 2: EDITAR UNIDAD COMPLETA (CUS03) -->
+<div class="modal fade" id="modalEditarUnidad" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formEditarUnidad" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil-square me-2 text-emerald"></i>Editar Unidad de Transporte (CUS03)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label">Código Interno</label>
+                            <input type="text" name="codigoInterno" id="editUnidadCodigo" class="form-control font-mono" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Placa Vehicular</label>
+                            <input type="text" name="placa" id="editUnidadPlaca" class="form-control font-mono" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Marca</label>
+                            <input type="text" name="marca" id="editUnidadMarca" class="form-control" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Modelo</label>
+                            <input type="text" name="modelo" id="editUnidadModelo" class="form-control" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Año de Fabricación</label>
+                            <input type="number" name="anioFabricacion" id="editUnidadAnio" class="form-control font-mono" min="1990" max="2100" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label">Kilometraje Actual (km)</label>
+                            <input type="number" name="kilometrajeActual" id="editUnidadKm" class="form-control font-mono" min="0" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Estado Operativo (Genera trazabilidad QA-05)</label>
+                            <select name="estado" id="editUnidadEstado" class="form-select">
+                                <option value="OPERATIVA">OPERATIVA</option>
+                                <option value="EN_MANTENIMIENTO">EN_MANTENIMIENTO</option>
+                                <option value="FUERA_DE_SERVICIO">FUERA_DE_SERVICIO</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-success fw-semibold">Actualizar Unidad</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 3: CAMBIO RÁPIDO DE ESTADO CON MOTIVO AUDITADO (QA-05) -->
+<div class="modal fade" id="modalEstadoUnidad" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formEstadoUnidad" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-arrow-repeat me-2 text-emerald"></i>Cambiar Estado · <span id="estadoUnidadTitulo" class="font-mono"></span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nuevo Estado Operativo</label>
+                        <select name="nuevoEstado" id="selectNuevoEstadoUnidad" class="form-select">
+                            <option value="OPERATIVA">OPERATIVA</option>
+                            <option value="EN_MANTENIMIENTO">EN_MANTENIMIENTO</option>
+                            <option value="FUERA_DE_SERVICIO">FUERA_DE_SERVICIO</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Motivo / Justificación para Historial (QA-05)</label>
+                        <input type="text" name="motivo" class="form-control" value="Actualización operativa desde panel de unidades" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-primary fw-semibold">Confirmar Cambio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <footer th:replace="~{fragments/layout :: scripts}"></footer>
 </body>
 </html>

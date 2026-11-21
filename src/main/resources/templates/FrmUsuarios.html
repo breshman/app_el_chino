@@ -5,35 +5,92 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div th:replace="~{fragments/layout :: alertas}"></div>
 
-<div class="container-fluid px-4">
-    <h3 class="fw-bold mb-3">👤 Gestión de Usuarios y Roles (CUS01 / RNF01)</h3>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-success text-white fw-bold">Registrar Usuario (BCrypt)</div>
-                <div class="card-body">
-                    <form th:action="@{/usuarios/guardar}" th:object="${usuarioDTO}" method="post">
-                        <div class="mb-2">
+<main class="container-fluid px-3 px-lg-4">
+    <div class="page-header-bar">
+        <div>
+            <h1 class="page-title">Usuarios, Roles y Seguridad (CUS01 / RNF01)</h1>
+            <p class="page-subtitle">Cuentas con cifrado BCrypt, control de acceso basado en roles y desbloqueo por intentos fallidos</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-success fw-semibold"
+                data-bs-toggle="modal" data-bs-target="#modalCrearUsuario">
+            <i class="bi bi-person-plus me-1"></i> Nuevo Usuario
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover table-responsive-cards align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Colaborador</th>
+                    <th>Email</th>
+                    <th>Rol Asignado</th>
+                    <th>Estado</th>
+                    <th>Intentos Fallidos</th>
+                    <th class="text-end">Editar Estado (Modal)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${usuarios}">
+                    <td data-label="ID" class="font-mono" th:text="'#' + ${u.idUsuario}">#1</td>
+                    <td data-label="Username" class="font-mono fw-bold" th:text="${u.username}">admin</td>
+                    <td data-label="Colaborador" class="fw-semibold" th:text="${u.nombreCompleto}">Nombre</td>
+                    <td data-label="Email" class="small text-muted" th:text="${u.email}">correo@elchino.pe</td>
+                    <td data-label="Rol"><span class="status-pill pill-taller" th:text="${u.rol}">ROL</span></td>
+                    <td data-label="Estado">
+                        <span class="status-pill"
+                              th:classappend="${u.estado == 'ACTIVO'} ? 'pill-operativa' : 'pill-fuera'"
+                              th:text="${u.estado}">ACTIVO</span>
+                    </td>
+                    <td data-label="Intentos" class="font-mono" th:text="${u.intentosFallidos} + ' / 3'">0 / 3</td>
+                    <td data-label="Acción" class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                th:attr="data-id=${u.idUsuario},data-username=${u.username},data-estado=${u.estado}"
+                                onclick="abrirModalEstadoUsuario(this)">
+                            <i class="bi bi-shield-check me-1"></i>Estado / Desbloquear
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- MODAL 1: CREAR USUARIO (CUS01) -->
+<div class="modal fade" id="modalCrearUsuario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form th:action="@{/usuarios/guardar}" th:object="${usuarioDTO}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-person-plus me-2 text-emerald"></i>Registrar Usuario con BCrypt (CUS01)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
                             <label class="form-label">Username</label>
-                            <input type="text" th:field="*{username}" class="form-control" required>
+                            <input type="text" th:field="*{username}" class="form-control font-mono" required>
                         </div>
-                        <div class="mb-2">
-                            <label class="form-label">Contraseña</label>
+                        <div class="col-sm-6">
+                            <label class="form-label">Contraseña (mín. 6 caracteres)</label>
                             <input type="password" th:field="*{password}" class="form-control" required>
                         </div>
-                        <div class="mb-2">
+                        <div class="col-sm-6">
                             <label class="form-label">Nombres</label>
                             <input type="text" th:field="*{nombres}" class="form-control" required>
                         </div>
-                        <div class="mb-2">
+                        <div class="col-sm-6">
                             <label class="form-label">Apellidos</label>
                             <input type="text" th:field="*{apellidos}" class="form-control" required>
                         </div>
-                        <div class="mb-2">
-                            <label class="form-label">Email</label>
+                        <div class="col-12">
+                            <label class="form-label">Correo Institucional</label>
                             <input type="email" th:field="*{email}" class="form-control" required>
                         </div>
-                        <div class="mb-3">
+                        <div class="col-12">
                             <label class="form-label">Rol Operativo</label>
                             <select th:field="*{rol}" class="form-select">
                                 <option value="ADMINISTRADOR">ADMINISTRADOR</option>
@@ -43,52 +100,45 @@
                                 <option value="CONDUCTOR">CONDUCTOR</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-success w-100">Guardar Usuario</button>
-                    </form>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-white fw-bold">Nómina de Usuarios</div>
-                <div class="card-body table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                        <tr>
-                            <th>ID</th>
-                            <th>Username</th>
-                            <th>Colaborador</th>
-                            <th>Rol</th>
-                            <th>Estado</th>
-                            <th>Intentos</th>
-                            <th>Acción</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="u : ${usuarios}">
-                            <td th:text="${u.idUsuario}">1</td>
-                            <td class="fw-bold" th:text="${u.username}">admin</td>
-                            <td th:text="${u.nombreCompleto}">Nombre</td>
-                            <td><span class="badge bg-secondary" th:text="${u.rol}">ROL</span></td>
-                            <td>
-                                <span class="badge" th:classappend="${u.estado == 'ACTIVO'} ? 'bg-success' : 'bg-danger'"
-                                      th:text="${u.estado}">ACTIVO</span>
-                            </td>
-                            <td th:text="${u.intentosFallidos}">0</td>
-                            <td>
-                                <form th:action="@{/usuarios/{id}/estado(id=${u.idUsuario})}" method="post" class="d-inline">
-                                    <input type="hidden" name="estado" th:value="${u.estado == 'ACTIVO' ? 'INACTIVO' : 'ACTIVO'}">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Cambiar / Desbloquear</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-success fw-semibold">Guardar Usuario</button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 </div>
+
+<!-- MODAL 2: CAMBIAR ESTADO Y DESBLOQUEAR CUENTA (CUS01) -->
+<div class="modal fade" id="modalEstadoUsuario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formEstadoUsuario" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-shield-lock me-2 text-emerald"></i>Seguridad de Cuenta · <span id="modalUsuarioNombre" class="font-mono"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="form-label">Nuevo Estado (Reinicia contador de intentos fallidos a 0)</label>
+                        <select name="estado" id="selectEstadoUsuario" class="form-select">
+                            <option value="ACTIVO">ACTIVO (Habilitado y Desbloqueado)</option>
+                            <option value="INACTIVO">INACTIVO (Acceso Suspendido)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-success fw-semibold">Aplicar Cambio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <footer th:replace="~{fragments/layout :: scripts}"></footer>
 </body>
 </html>

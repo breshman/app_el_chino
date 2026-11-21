@@ -5,39 +5,46 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div th:replace="~{fragments/layout :: alertas}"></div>
 
-<div class="container-fluid px-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="fw-bold mb-0">📜 Línea de Tiempo e Historial por Unidad (CUS10 / QA-05)</h3>
+<main class="container-fluid px-3 px-lg-4">
+    <div class="page-header-bar">
+        <div>
+            <h1 class="page-title">Bitácora de Auditoría e Historial por Unidad (CUS10 / QA-05)</h1>
+            <p class="page-subtitle">Trazabilidad inmutable de todos los cambios de estado y eventos técnicos de la flota</p>
+        </div>
         <form th:action="@{/historial}" method="get" class="d-flex gap-2">
-            <select name="idUnidad" class="form-select form-select-sm">
+            <select name="idUnidad" class="form-select form-select-sm font-mono">
                 <option value="">-- Todas las Unidades --</option>
                 <option th:each="u : ${unidades}" th:value="${u.idUnidad}"
                         th:selected="${idUnidadSeleccionada == u.idUnidad}"
                         th:text="${u.codigoInterno} + ' (' + ${u.placa} + ')'"></option>
             </select>
-            <button type="submit" class="btn btn-sm btn-success">Filtrar</button>
+            <button type="submit" class="btn btn-sm btn-success fw-semibold">Filtrar</button>
         </form>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card">
         <div class="card-body">
             <div th:each="ev : ${eventos}" class="timeline-item">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <span class="badge bg-dark me-2" th:text="${ev.unidadDescripcion}">CH-102</span>
-                        <strong th:text="${ev.tipoEvento}">EVENTO</strong>
-                        <span class="ms-2 small text-muted">
-                            (<span th:text="${ev.estadoAnteriorUnidad ?: 'N/A'}"></span> &rarr;
-                            <strong class="text-success" th:text="${ev.estadoNuevoUnidad}"></strong>)
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="status-pill pill-taller" th:text="${ev.unidadDescripcion}">CH-102</span>
+                        <strong class="font-mono small" th:text="${ev.tipoEvento}">EVENTO</strong>
+                        <span class="small text-muted font-mono">
+                            [<span th:text="${ev.estadoAnteriorUnidad ?: 'INICIAL'}"></span> &rarr;
+                            <strong class="text-emerald" th:text="${ev.estadoNuevoUnidad}"></strong>]
                         </span>
                     </div>
-                    <small class="text-muted" th:text="${#temporals.format(ev.fechaEvento, 'dd/MM/yyyy HH:mm')} + ' | Por: ' + ${ev.usuarioNombre}"></small>
+                    <small class="text-muted font-mono"
+                           th:text="${#temporals.format(ev.fechaEvento, 'dd/MM/yyyy HH:mm')} + ' · ' + ${ev.usuarioNombre}"></small>
                 </div>
                 <p class="mb-0 mt-1 small" th:text="${ev.descripcionEvento}"></p>
             </div>
+            <div th:if="${#lists.isEmpty(eventos)}" class="text-center text-muted py-4">
+                No existen eventos registrados para el criterio seleccionado.
+            </div>
         </div>
     </div>
-</div>
+</main>
 <footer th:replace="~{fragments/layout :: scripts}"></footer>
 </body>
 </html>

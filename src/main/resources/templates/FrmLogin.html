@@ -1,38 +1,51 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Iniciar Sesión')}"></head>
-<body class="d-flex align-items-center justify-content-center vh-100 bg-dark">
-<div class="card shadow-lg border-0" style="max-width: 430px; width: 100%;">
-    <div class="card-header text-white text-center py-3 navbar-chino">
-        <h4 class="mb-0 fw-bold">🚌 EMPRESA "EL CHINO"</h4>
-        <small>Sistema de Gestión de Mantenimiento y Control de Flota</small>
-    </div>
-    <div class="card-body p-4">
-        <div th:if="${param.error}" class="alert alert-danger small">
-            Credenciales inválidas o cuenta bloqueada temporalmente (máx. 3 intentos fallidos - CUS01).
+<body class="d-flex align-items-center justify-content-center min-vh-100 p-3" style="background-color: #08090a;">
+<div class="card border-0 shadow-lg" style="max-width: 420px; width: 100%; background-color: #121417; color: #f7f8f8; border: 1px solid rgba(255,255,255,0.08) !important;">
+    <div class="card-body p-4 p-sm-5">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="brand-logo-badge">
+                <i class="bi bi-bus-front-fill"></i>
+            </div>
+            <div>
+                <h5 class="mb-0 fw-bold text-white" style="letter-spacing: -0.02em;">EMPRESA EL CHINO</h5>
+                <small style="color: #9ca3af; font-size: 0.76rem;">Control de Flota &amp; Mantenimiento · Lima</small>
+            </div>
         </div>
-        <div th:if="${param.logout}" class="alert alert-info small">
-            Sesión cerrada correctamente.
+
+        <div th:if="${param.error}" class="alert alert-danger py-2 small border-0">
+            <i class="bi bi-exclamation-circle me-1"></i> Credenciales inválidas o cuenta bloqueada temporalmente (CUS01).
         </div>
+        <div th:if="${param.logout}" class="alert alert-success py-2 small border-0">
+            <i class="bi bi-check2-circle me-1"></i> Sesión finalizada correctamente.
+        </div>
+
         <form th:action="@{/login}" method="post">
             <div class="mb-3">
-                <label class="form-label fw-semibold">Usuario</label>
-                <input type="text" name="username" class="form-control" placeholder="Ej: admin, jefe.taller, tecnico1, conductor1" required autofocus>
+                <label class="form-label text-light">Usuario</label>
+                <input type="text" name="username" class="form-control bg-dark text-white border-secondary"
+                       placeholder="admin, jefe.taller, tecnico1, conductor1" required autofocus>
             </div>
-            <div class="mb-3">
-                <label class="form-label fw-semibold">Contraseña</label>
-                <input type="password" name="password" class="form-control" placeholder="Contraseña" required>
+            <div class="mb-4">
+                <label class="form-label text-light">Contraseña</label>
+                <input type="password" name="password" class="form-control bg-dark text-white border-secondary"
+                       placeholder="••••••••" required>
             </div>
-            <button type="submit" class="btn btn-success w-100 fw-bold">Ingresar al Sistema</button>
+            <button type="submit" class="btn btn-success w-100 fw-semibold py-2">
+                Iniciar Sesión <i class="bi bi-arrow-right ms-1"></i>
+            </button>
         </form>
-        <hr>
-        <div class="small text-muted">
-            <strong>Usuarios de prueba (Clave: <code>admin123</code>):</strong><br>
-            • <code>admin</code> (ADMINISTRADOR)<br>
-            • <code>jefe.taller</code> (RESPONSABLE_MANTENIMIENTO)<br>
-            • <code>tecnico1</code> (TECNICO)<br>
-            • <code>operaciones</code> (OPERACIONES)<br>
-            • <code>conductor1</code> (CONDUCTOR)
+
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 small" style="color: #9ca3af;">
+            <div class="fw-semibold text-white mb-1">Cuentas de Acceso (Clave: <code class="text-emerald">admin123</code>)</div>
+            <div class="d-flex flex-wrap gap-1 font-mono" style="font-size: 0.72rem;">
+                <span class="badge bg-dark border border-secondary">admin</span>
+                <span class="badge bg-dark border border-secondary">jefe.taller</span>
+                <span class="badge bg-dark border border-secondary">tecnico1</span>
+                <span class="badge bg-dark border border-secondary">operaciones</span>
+                <span class="badge bg-dark border border-secondary">conductor1</span>
+            </div>
         </div>
     </div>
 </div>

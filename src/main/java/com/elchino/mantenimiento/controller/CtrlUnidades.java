@@ -103,6 +103,26 @@ public class CtrlUnidades {
         return "redirect:/unidades";
     }
 
+    @PostMapping("/unidades/{id}/actualizar")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'RESPONSABLE_MANTENIMIENTO')")
+    public String actualizarWeb(@PathVariable("id") Integer id,
+                                @Valid @ModelAttribute UnidadDTO dto,
+                                BindingResult result,
+                                Authentication auth,
+                                RedirectAttributes flash) {
+        String autor = obtenerUsuarioAutenticado(auth);
+        if (result.hasErrors()) {
+            String errores = result.getFieldErrors().stream()
+                    .map(FieldError::getDefaultMessage)
+                    .collect(Collectors.joining("; "));
+            flash.addFlashAttribute("errorMensaje", "Error al editar unidad: " + errores);
+            return "redirect:/unidades";
+        }
+        Unidad u = servicio.actualizarUnidad(id, dto, autor);
+        flash.addFlashAttribute("exitoMensaje", "Unidad " + u.getCodigoInterno() + " actualizada correctamente.");
+        return "redirect:/unidades";
+    }
+
     @GetMapping("/api/v1/unidades")
     @ResponseBody
     @Operation(summary = "Listar buses (CUS02)", description = "Consulta general o por estado.")
